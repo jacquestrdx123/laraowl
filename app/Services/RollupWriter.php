@@ -473,7 +473,9 @@ class RollupWriter
 
         // Concurrent ingest workers upsert the same hot rows (one per project,
         // type and minute). Sorting by the unique key makes every worker lock
-        // those rows in the same order, so two batches can't deadlock.
+        // those rows in the same order. That alone does not cover MySQL's gap
+        // locks, which is why the connection runs at READ COMMITTED (see
+        // `isolation_level` in config/database.php).
         usort($rows, function (array $a, array $b) use ($conflict): int {
             foreach ($conflict as $column) {
                 $order = strcmp((string) $a[$column], (string) $b[$column]);

@@ -94,3 +94,7 @@ test('every additive rollup column appears in both drivers upserts', function ()
         }
     }
 });
+
+test('mysql connections run at read committed so concurrent rollup upserts do not deadlock', function (string $connection) {
+    expect(config("database.connections.{$connection}.isolation_level"))->toBe('READ COMMITTED');
+})->with(['mysql', 'mariadb']);
